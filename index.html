@@ -153,3 +153,33 @@ draw();
 </script>
 </body>
 </html>
+const crypto = require("crypto");
+
+module.exports = async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).end();
+  try {
+    const { initData, amount, image } = req.body || {};
+    const p = new URLSearchParams(initData || "");
+    const hash = p.get("hash");
+    p.delete("hash");
+    const data = [...p.entries()].map(([k, v]) => k + "=" + v).sort().join("\n");
+    const key = crypto.createHmac("sha256", "WebAppData").update(process.env.BOT_TOKEN).digest();
+    const ok = crypto.createHmac("sha256", key).update(data).digest("hex") === hash;
+    if (!ok) return res.status(403).json({ ok: false });
+    const u = JSON.parse(p.get("user") || "{}");
+    const buf = Buffer.from(String(image).split(",")[1] || "", "base64");
+    if (!buf.length || buf.length > 3e6) return res.status(400).json({ ok: false });
+    const fd = new FormData();
+    fd.append("chat_id", process.env.ADMIN_CHAT_ID);
+    fd.append("caption", "💳 To'lov cheki\nSumma: " + Number(amount) + " so'm\nMijoz: " + (u.username ? "@" + u.username : u.first_name) + "\nID: " + u.id);
+    fd.append("photo", new Blob([buf], { type: "image/jpeg" }), "check.jpg");
+    const r = await fetch("https://api.telegram.org/bot" + process.env.BOT_TOKEN + "/sendPhoto", { method: "POST", body: fd });
+    const j = await r.json();
+    res.status(200).json({ ok: !!j.ok });
+  } catch (e) {
+    res.status(500).json({ ok: false });
+  }
+};
