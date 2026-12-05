@@ -1,109 +1,10 @@
-?<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UC Do’kon</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:#f4f2fb;--card:#fff;--tx:#1c1830;--mu:#7a7594;--pr:#7c4dff;--pr2:#a37bff;--ln:#e6e2f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111f;--card:#201b33;--tx:#f1eefc;--mu:#9b95b8;--ln:#322b4d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14111f;--card:#201b33;--tx:#f1eefc;--mu:#9b95b8;--ln:#322b4d;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-html,body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding:14px 14px 110px;max-width:520px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.top small{color:var(--mu);font-size:13px}.top b{font-size:20px;display:block}
-.chip{border:0;background:var(--card);color:var(--tx);border-radius:20px;padding:10px 14px;font-weight:600;cursor:pointer}
-.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid var(--ln)}
-.bal{display:flex;align-items:center;justify-content:space-between}
-.bal small{color:var(--mu);font-size:12px}.bal b{font-size:30px}.bal span{color:var(--mu);font-size:15px}
-.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--pr),var(--pr2));cursor:pointer}
-.full{width:100%;margin-top:10px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.row2 .chip{padding:14px;border:1px solid var(--ln)}
-.banner{border-radius:20px;padding:22px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,#2a1466,#7c4dff 70%,#b18cff)}
-.banner h2{font-size:26px;line-height:1.1}.banner p{opacity:.85;margin-top:8px;font-size:13px}
-h3{margin:6px 2px 10px;font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.g{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;text-align:center;cursor:pointer}
-.g i{display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:16px;align-items:center;justify-content:center;font-style:normal;font-size:30px;background:var(--bg)}
-.g b{font-size:14px}
-.item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}
-.item:last-child{border:0}.item span{color:var(--mu);font-size:13px}
-input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:16px;margin-top:8px}
-.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:500px;margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:26px;display:flex;padding:6px;gap:2px}
-.nav button{flex:1;border:0;background:none;color:var(--mu);border-radius:20px;padding:8px 2px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-.nav button em{font-style:normal;font-size:20px}
-.nav button.on{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;display:none;z-index:9}
-.mu{color:var(--mu);font-size:13px;line-height:1.5}
-.big{font-size:20px;font-weight:700;letter-spacing:1px;margin:8px 0}
-</style>
-</head>
-<body>
-<div class="toast" id="toast"></div>
-<div class="top"><div><small>Salom 👋</small><b id="uname">Foydalanuvchi</b></div><button class="chip" id="theme">🌓</button></div>
-<main id="view"></main>
-<nav class="nav" id="nav"></nav>
-<script>
-var CARD="6262 9102 2517 5421",OWNER="Madinaxon X.",ADMIN="aslchik13";
-var GAMES=[
-{n:"PUBG Mobile",e:"🪂",p:[["60 UC",12000],["325 UC",60000],["660 UC",120000]]},
-{n:"Free Fire",e:"🔥",p:[["100 💎",11000],["310 💎",33000]]},
-{n:"Mobile Legends",e:"⚔️",p:[["86 💎",20000],["172 💎",40000]]},
-{n:"Standoff 2",e:"🔫",p:[["500 G",30000],["1000 G",58000]]},
-{n:"Telegram Stars",e:"⭐",p:[["50 ⭐",15000],["100 ⭐",29000]]},
-{n:"Telegram Premium",e:"👑",p:[["1 oy",55000],["3 oy",190000]]}
-];
-var S={tab:"home",game:null,bal:0,orders:[],pays:[],pending:null};
-var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();var u=tg.initDataUnsafe.user;if(u)document.getElementById("uname").textContent=u.first_name}catch(e){}}
-function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
-function toast(t){var x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(function(){x.style.display="none"},2200)}
-var TABS=[["home","🏠","Asosiy"],["games","🎮","O’yinlar"],["topup","💳","To’ldirish"],["orders","🕘","Buyurtmalar"],["me","👤","Profil"]];
-function go(t,g){S.tab=t;S.game=g==null?null:g;S.pending=null;draw()}
-function buy(gi,pi){if(S.bal<GAMES[gi].p[pi][1]){toast("Balans yetarli emas");go("topup");return}S.pending={gi:gi,pi:pi};draw()}
-function confirmBuy(){var pid=document.getElementById("pid").value.trim();
-if(!pid){toast("O’yin ID sini kiriting");return}
-var gm=GAMES[S.pending.gi],it=gm.p[S.pending.pi];
-S.bal-=it[1];S.orders.unshift({t:gm.n+" "+it[0],p:it[1],id:pid,s:"Kutilmoqda"});
-toast("Buyurtma qabul qilindi");go("orders")}
-function pay(){var a=parseInt(document.getElementById("amt").value,10);
-if(!a||a<1000){toast("Kamida 1 000 so’m");return}
-S.pays.unshift({a:a});toast("Karta ma’lumoti pastda");draw()}
-function gridHTML(){return '<div class="grid">'+GAMES.map(function(g,i){return '<div class="g" onclick="go(\'game\','+i+')"><i>'+g.e+'</i><b>'+g.n+'</b></div>'}).join("")+'</div>'}
-function draw(){var v=document.getElementById("view"),h="";
-if(S.pending){var gm=GAMES[S.pending.gi],it=gm.p[S.pending.pi];
-h='<div class="card"><h3>'+gm.n+" — "+it[0]+'</h3><p class="mu">Narxi: '+fmt(it[1])+' so’m</p><input id="pid" inputmode="numeric" placeholder="O’yindagi ID raqamingiz"><button class="btn full" onclick="confirmBuy()">Buyurtma berish</button><button class="chip full" onclick="S.pending=null;draw()">Bekor qilish</button></div>'}
-else if(S.tab==="home"){
-h='<div class="card bal"><div><small>BALANS</small><br><b>'+fmt(S.bal)+'</b> <span>so’m</span></div><button class="btn" onclick="go(\'topup\')">+ To’ldirish</button></div>'+
-'<div class="row2"><button class="chip" onclick="go(\'me\')">🎟 Promokodlar</button><button class="chip" onclick="window.open(\'https://t.me/'+ADMIN+'\')">🎧 Yordam</button></div>'+
-'<div class="banner"><h2>Eng tez, eng arzon UC</h2><p>Tez yetkazish · 100% kafolat · 24/7 yordam</p></div><h3>Ommabop o’yinlar</h3>'+gridHTML()}
-else if(S.tab==="games"){h='<h3>O’yinlar</h3>'+gridHTML()}
-else if(S.tab==="game"){var g=GAMES[S.game];
-h='<div class="card"><h3>'+g.e+" "+g.n+'</h3>'+g.p.map(function(x,j){return '<div class="item"><div><b>'+x[0]+'</b><br><span>'+fmt(x[1])+' so’m</span></div><button class="btn" onclick="buy('+S.game+','+j+')">Olish</button></div>'}).join("")+'</div><button class="chip" onclick="go(\'games\')">← Orqaga</button>'}
-else if(S.tab==="topup"){
-h='<div class="card"><h3>Balansni to’ldirish</h3><p class="mu">1. Summani yozing<br>2. Kartaga pul o’tkazing<br>3. Chekni @'+ADMIN+' ga yuboring, admin tasdiqlaydi</p><input id="amt" inputmode="numeric" placeholder="Summa, so’m"><button class="btn full" onclick="pay()">Karta ma’lumotini olish</button></div>'+
-(S.pays.length?'<div class="card"><p class="mu">Karta raqami</p><div class="big">'+CARD+'</div><p class="mu">'+OWNER+'</p><p class="mu" style="margin-top:8px">So’nggi so’rov: '+fmt(S.pays[0].a)+' so’m. Chekni @'+ADMIN+' ga yuboring.</p><button class="btn full" onclick="window.open(\'https://t.me/'+ADMIN+'\')">Chekni yuborish</button></div>':'')}
-else if(S.tab==="orders"){h='<h3>Buyurtmalar</h3><div class="card">'+(S.orders.length?S.orders.map(function(o){return '<div class="item"><div><b>'+o.t+'</b><br><span>ID: '+o.id+' · '+o.s+'</span></div><b>'+fmt(o.p)+'</b></div>'}).join(""):'<p class="mu">Hozircha buyurtma yo’q. O’yinlar bo’limidan tanlang.</p>')+'</div>'}
-else{var n=document.getElementById("uname").textContent;
-h='<div class="card"><h3>👤 '+n+'</h3><p class="mu">Balans: '+fmt(S.bal)+' so’m</p></div><div class="card"><h3>Promokod</h3><input placeholder="Promokodni kiriting"><button class="btn full" onclick="toast(\'Promokod topilmadi\')">Qo’llash</button></div><div class="card"><div class="item"><span>Yordam</span><b>@'+ADMIN+'</b></div><div class="item"><span>To’lov so’rovlari</span><b>'+S.pays.length+'</b></div></div>'}
-v.innerHTML=h;
-document.getElementById("nav").innerHTML=TABS.map(function(t){var on=S.tab===t[0]||(t[0]==="games"&&S.tab==="game");return '<button class="'+(on?"on":"")+'" onclick="go(\''+t[0]+'\')"><em>'+t[1]+'</em>'+t[2]+'</button>'}).join("")}
-document.getElementById("theme").onclick=function(){var r=document.documentElement;r.setAttribute("data-theme",r.getAttribute("data-theme")==="dark"?"light":"dark")};
-draw();
-</script>
-</body>
-  </html>
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>UC Do'kon</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="prices.js"></script>
 <style>
 :root{--bg:#f4f2fb;--card:#fff;--tx:#1c1830;--mu:#7a7691;--br:#e6e2f3;--pr:#7c4dff;--pr2:#a78bfa}
 :root[data-theme="dark"]{--bg:#14111f;--card:#1d1930;--tx:#f1eefc;--mu:#9a95b5;--br:#2d2845}
@@ -151,6 +52,30 @@ p.mu{color:var(--mu);font-size:13px;line-height:1.5;margin-top:6px}
 <main id="view"></main>
 <nav class="nav" id="nav"></nav>
 <script>
+/* NARXLAR VA SOZLAMALAR (shu joyni tahrirlaysiz).
+   Har paketda: ["nomi", 2-bot narxi]. Sizning narxingiz = 2-bot narxi - OFF.
+   Level Up uchun: 2-bot narxi + LVL. */
+var CARD="6262910225175421";
+var OWNER="Madinaxon X";
+var ADMIN="aslchik13";
+var OFF=300;
+var LVL=500;
+var D=-OFF,UP=LVL;
+var G=[
+{n:"PUBG Mobile",e:"🪂",img:"",u:"UC",tabs:[
+ {t:"🏷️ UC TEZKOR",d:D,l:[["60 UC",12191],["325 UC",61641],["660 UC",121067],["1800 UC",299924],["3850 UC",586355],["8100 UC",1148595]]},
+ {t:"📦 To'plamlar",d:D,l:[["1 Oy Prime",11876],["3 Oy Prime",35504],["6 Oy Prime",70170],["12 Oy Prime",140327],["1 Oy Prime Plus",116906],["3 Oy Prime Plus",345594],["6 Oy Prime Plus",695018],["12 Oy Prime Plus",1377283]]},
+ {t:"🎟️ UC CODES",d:D,l:[["60 UC",12150],["325 UC",61394],["660 UC",120596],["1800 UC",298736]]}]},
+{n:"Free Fire",e:"🔥",img:"",u:"💎",tabs:[
+ {t:"💎 Olmoslar",d:D,l:[["110 💎",10655],["341 💎",32212],["572 💎",52385],["1166 💎",103154],["2398 💎",206309],["6160 💎",515101]]},
+ {t:"🎫 Propusklar",d:D,l:[["Haftalik kichkina",5046],["Haftalik obuna",21009],["Oylik obuna",73874]]},
+ {t:"🎟️ Propusklar (Level Up)",d:UP,l:[["6 Level Up",3922],["10 Level Up",7007],["15 Level Up",7007],["20 Level Up",7007],["25 Level Up",7007],["30 Level Up",10093]]}]},
+{n:"Mobile Legends",e:"⚔️",img:"",tabs:[]},
+{n:"Standoff 2",e:"🔫",img:"",tabs:[]},
+{n:"Telegram Stars",e:"⭐",img:"",tabs:[]},
+{n:"Telegram Premium",e:"👑",img:"",tabs:[]}
+];
+
 var S={tab:"home",game:null,sub:0},tg=window.Telegram&&window.Telegram.WebApp;
 try{tg.ready();tg.expand();var u=tg.initDataUnsafe.user;if(u)document.getElementById("uname").textContent=u.first_name}catch(e){}
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
@@ -209,4 +134,3 @@ draw();
 </script>
 </body>
 </html>
-
