@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
@@ -96,4 +96,117 @@ draw();
 </script>
 </body>
   </html>
-  
+  <!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UC Do'kon</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="prices.js"></script>
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--tx:#1c1830;--mu:#7a7691;--br:#e6e2f3;--pr:#7c4dff;--pr2:#a78bfa}
+:root[data-theme="dark"]{--bg:#14111f;--card:#1d1930;--tx:#f1eefc;--mu:#9a95b5;--br:#2d2845}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sans-serif;padding:14px 14px 110px;max-width:520px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top small{color:var(--mu);font-size:14px}
+.top b{display:block;font-size:24px;font-family:Georgia,serif;font-style:italic}
+.chip{border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:16px;padding:12px;font-weight:600;font-size:14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--br);border-radius:20px;padding:16px;margin-bottom:12px}
+.bal{display:flex;align-items:center;justify-content:space-between}
+.bal small{color:var(--mu);font-size:13px}
+.bal b{font-size:34px}
+.btn{border:0;background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.full{width:100%;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.banner{border-radius:20px;padding:22px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#3b1f8f,#7c4dff 70%,#a78bfa)}
+.banner h2{font-size:26px;line-height:1.15;margin-bottom:8px}
+.banner p{font-size:14px;opacity:.9}
+h3{margin:6px 2px 10px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g{background:var(--card);border:1px solid var(--br);border-radius:20px;padding:14px 8px;text-align:center;font-weight:700;font-size:15px;cursor:pointer}
+.g i{display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:16px;background:var(--bg);align-items:center;justify-content:center;font-style:normal;font-size:32px;overflow:hidden}
+.g i img{width:100%;height:100%;object-fit:cover}
+.g s{display:block;font-size:11px;color:var(--mu);font-weight:500;text-decoration:none;margin-top:2px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--br)}
+.item:last-child{border:0}
+.item span{color:var(--mu);font-size:13px;display:block;margin-top:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.tabs .chip{padding:8px 12px;font-size:13px}
+.tabs .chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font-size:15px;margin-top:8px}
+p.mu{color:var(--mu);font-size:13px;line-height:1.5;margin-top:6px}
+.nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:500px;margin:auto;background:var(--card);border:1px solid var(--br);border-radius:26px;padding:6px;display:flex;gap:2px}
+.nav button{flex:1;border:0;background:none;color:var(--mu);border-radius:20px;padding:8px 0;font-size:11px;cursor:pointer}
+.nav button em{display:block;font-style:normal;font-size:22px}
+.nav button.on{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="top"><div><small>Salom 👋</small><b id="uname">ASLCHK POWER</b></div><button class="chip" id="theme">🌓</button></div>
+<main id="view"></main>
+<nav class="nav" id="nav"></nav>
+<script>
+var S={tab:"home",game:null,sub:0},tg=window.Telegram&&window.Telegram.WebApp;
+try{tg.ready();tg.expand();var u=tg.initDataUnsafe.user;if(u)document.getElementById("uname").textContent=u.first_name}catch(e){}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function pr(b,d){return Math.max(b+d,0)}
+function toast(t){var x=document.getElementById("toast");x.textContent=t;x.className="toast show";setTimeout(function(){x.className="toast"},2200)}
+var orders=[];try{orders=JSON.parse(localStorage.getItem("ord")||"[]")}catch(e){}
+function go(t,g){S.tab=t;S.game=g==null?null:g;S.sub=0;draw();window.scrollTo(0,0)}
+function pic(g){return g.img?'<img src="'+g.img+'" alt="">':g.e}
+function buy(gi,pi){
+  var g=G[gi],tb=g.tabs[S.sub],it=tb.l[pi],id=document.getElementById("pid").value.trim(),p=pr(it[1],tb.d);
+  if(!id){toast("O'yinchi ID sini kiriting");return}
+  var txt=g.n+" - "+it[0]+" - "+fmt(p)+" so'm. ID: "+id;
+  orders.unshift({t:g.n+" "+it[0],p:p,id:id});
+  try{localStorage.setItem("ord",JSON.stringify(orders.slice(0,30)))}catch(e){}
+  var url="https://t.me/"+ADMIN+"?text="+encodeURIComponent(txt);
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+}
+function gamePage(){
+  var g=G[S.game],h='<div class="card"><h3>'+g.e+' '+g.n+'</h3>';
+  if(!g.tabs.length)return h+'<p class="mu">Narxlar tez orada qo\'shiladi.</p></div><button class="chip" onclick="go(\'games\')">← Orqaga</button>';
+  var tb=g.tabs[S.sub];
+  h+='<input id="pid" placeholder="O\'yinchi ID kiriting"><div class="tabs">'+g.tabs.map(function(t,i){return '<button class="chip'+(i===S.sub?' on':'')+'" onclick="S.sub='+i+';draw()">'+t.t+'</button>'}).join("")+'</div>';
+  tb.l.forEach(function(it,i){
+    h+='<div class="item"><div><b>'+it[0]+'</b><span><b style="color:var(--pr)">'+fmt(pr(it[1],tb.d))+' so\'m</b></span></div><button class="btn" onclick="buy('+S.game+','+i+')">Olish</button></div>';
+  });
+  return h+'</div><button class="chip" onclick="go(\'games\')">← Orqaga</button>';
+}
+function gridHTML(){
+  return '<div class="grid">'+G.map(function(g,i){var t=g.tabs[0];
+    return '<div class="g" onclick="go(\'game\','+i+')"><i>'+pic(g)+'</i>'+g.n+(t?'<s>'+fmt(pr(t.l[0][1],t.d))+' so\'mdan</s>':'<s>Tez orada</s>')+'</div>'}).join("")+'</div>';
+}
+function draw(){
+  var v=document.getElementById("view"),h="";
+  if(S.tab==="home")h='<div class="card bal"><div><small>BALANS</small><br><b>0</b> <small>so\'m</small></div><button class="btn" onclick="go(\'topup\')">+ To\'ldirish</button></div>'+
+    '<div class="row2"><button class="chip" onclick="go(\'profile\')">🎟️ Promokodlar</button><button class="chip" onclick="support()">🎧 Yordam</button></div>'+
+    '<div class="banner"><h2>Eng tez, eng arzon UC</h2><p>Tez yetkazish · 100% kafolat · 24/7 yordam</p></div><h3>Ommabop o\'yinlar</h3>'+gridHTML();
+  else if(S.tab==="games")h='<h3>O\'yinlar</h3>'+gridHTML();
+  else if(S.tab==="game")h=gamePage();
+  else if(S.tab==="topup")h='<div class="card"><h3>Balansni to\'ldirish</h3><p class="mu">1. Summani yozing<br>2. Kartaga pul o\'tkazing<br>3. Chekni @'+ADMIN+' ga yuboring, admin tasdiqlaydi</p><input id="sum" type="number" placeholder="Summa, so\'m"><button class="btn full" onclick="card()">Karta ma\'lumotini olish</button><div id="cardbox"></div></div>';
+  else if(S.tab==="orders")h='<h3>Buyurtmalar</h3><div class="card">'+(orders.length?orders.map(function(o){return '<div class="item"><div><b>'+o.t+'</b><span>ID: '+o.id+'</span></div><b>'+fmt(o.p)+'</b></div>'}).join(""):'<p class="mu">Hozircha buyurtma yo\'q.</p>')+'</div>';
+  else h='<div class="card"><h3>👤 '+document.getElementById("uname").textContent+'</h3><p class="mu">Balans: 0 so\'m</p></div><div class="card"><h3>Promokod</h3><input id="promo" placeholder="Promokodni kiriting"><button class="btn full" onclick="toast(\'Promokod topilmadi\')">Qo\'llash</button></div><div class="card"><div class="item"><span>Yordam</span><b>@'+ADMIN+'</b></div></div>';
+  v.innerHTML=h;
+  var T=[["home","🏠","Asosiy"],["games","🎮","O'yinlar"],["topup","💳","To'ldirish"],["orders","🕘","Buyurtmalar"],["profile","👤","Profil"]];
+  document.getElementById("nav").innerHTML=T.map(function(t){return '<button class="'+(S.tab===t[0]||(S.tab==="game"&&t[0]==="games")?"on":"")+'" onclick="go(\''+t[0]+'\')"><em>'+t[1]+'</em>'+t[2]+'</button>'}).join("");
+}
+function card(){
+  var s=parseInt(document.getElementById("sum").value);
+  if(!s||s<1000){toast("Kamida 1 000 so'm");return}
+  document.getElementById("cardbox").innerHTML='<p class="mu" style="margin-top:14px">Summa: <b>'+fmt(s)+' so\'m</b><br>Karta: <b>'+CARD+'</b><br>Egasi: <b>'+OWNER+'</b><br>Chekni @'+ADMIN+' ga yuboring.</p>';
+}
+function support(){var url="https://t.me/"+ADMIN;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank")}
+var root=document.documentElement;
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)root.setAttribute("data-theme","dark");
+document.getElementById("theme").onclick=function(){root.setAttribute("data-theme",root.getAttribute("data-theme")==="dark"?"light":"dark")};
+draw();
+</script>
+</body>
+</html>
+
