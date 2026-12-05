@@ -38,6 +38,11 @@ h3{margin:6px 2px 10px;font-size:19px}
 .tabs .chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font-size:15px;margin-top:8px}
 p.mu{color:var(--mu);font-size:13px;line-height:1.5;margin-top:6px}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.amts .chip{padding:10px 0}
+.cn{font-size:20px;font-weight:700;letter-spacing:1px;margin:4px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tm{font-weight:700;color:var(--pr)}
 .nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:500px;margin:auto;background:var(--card);border:1px solid var(--br);border-radius:26px;padding:6px;display:flex;gap:2px}
 .nav button{flex:1;border:0;background:none;color:var(--mu);border-radius:20px;padding:8px 0;font-size:11px;cursor:pointer}
 .nav button em{display:block;font-style:normal;font-size:22px}
@@ -114,17 +119,31 @@ function draw(){
     '<div class="banner"><h2>Eng tez, eng arzon UC</h2><p>Tez yetkazish · 100% kafolat · 24/7 yordam</p></div><h3>Ommabop o\'yinlar</h3>'+gridHTML();
   else if(S.tab==="games")h='<h3>O\'yinlar</h3>'+gridHTML();
   else if(S.tab==="game")h=gamePage();
-  else if(S.tab==="topup")h='<div class="card"><h3>Balansni to\'ldirish</h3><p class="mu">1. Summani yozing<br>2. Kartaga pul o\'tkazing<br>3. Chekni @'+ADMIN+' ga yuboring, admin tasdiqlaydi</p><input id="sum" type="number" placeholder="Summa, so\'m"><button class="btn full" onclick="card()">Karta ma\'lumotini olish</button><div id="cardbox"></div></div>';
+  else if(S.tab==="topup")h='<div class="card"><h3>Balansni to\'ldirish</h3><input id="sum" type="number" inputmode="numeric" placeholder="Summani kiriting, so\'m"><div class="amts">'+[50000,100000,200000,500000].map(function(a){return '<button class="chip" onclick="setSum('+a+')">'+a/1000+'k</button>'}).join("")+'</div><button class="btn full" onclick="card()">Summani kiritish</button></div><div id="cardbox"></div><div class="card"><p class="mu">1. Summani yozing va karta ma\'lumotini oling<br>2. Aynan shu summani 5 daqiqa ichida o\'tkazing<br>3. Chekni "Chekni yuborish" tugmasi orqali @'+ADMIN+' ga yuboring<br>4. Pul tushgach, admin tasdiqlaydi</p></div>';
   else if(S.tab==="orders")h='<h3>Buyurtmalar</h3><div class="card">'+(orders.length?orders.map(function(o){return '<div class="item"><div><b>'+o.t+'</b><span>ID: '+o.id+'</span></div><b>'+fmt(o.p)+'</b></div>'}).join(""):'<p class="mu">Hozircha buyurtma yo\'q.</p>')+'</div>';
   else h='<div class="card"><h3>👤 '+document.getElementById("uname").textContent+'</h3><p class="mu">Balans: 0 so\'m</p></div><div class="card"><h3>Promokod</h3><input id="promo" placeholder="Promokodni kiriting"><button class="btn full" onclick="toast(\'Promokod topilmadi\')">Qo\'llash</button></div><div class="card"><div class="item"><span>Yordam</span><b>@'+ADMIN+'</b></div></div>';
   v.innerHTML=h;
   var T=[["home","🏠","Asosiy"],["games","🎮","O'yinlar"],["topup","💳","To'ldirish"],["orders","🕘","Buyurtmalar"],["profile","👤","Profil"]];
   document.getElementById("nav").innerHTML=T.map(function(t){return '<button class="'+(S.tab===t[0]||(S.tab==="game"&&t[0]==="games")?"on":"")+'" onclick="go(\''+t[0]+'\')"><em>'+t[1]+'</em>'+t[2]+'</button>'}).join("");
 }
+var tmr;
+function setSum(a){document.getElementById("sum").value=a}
+function fcard(){return CARD.replace(/(\d{4})(?=\d)/g,"$1 ")}
+function copyCard(){try{navigator.clipboard.writeText(CARD);toast("Karta nusxalandi")}catch(e){toast(fcard())}}
 function card(){
   var s=parseInt(document.getElementById("sum").value);
   if(!s||s<1000){toast("Kamida 1 000 so'm");return}
-  document.getElementById("cardbox").innerHTML='<p class="mu" style="margin-top:14px">Summa: <b>'+fmt(s)+' so\'m</b><br>Karta: <b>'+CARD+'</b><br>Egasi: <b>'+OWNER+'</b><br>Chekni @'+ADMIN+' ga yuboring.</p>';
+  var left=300,b=document.getElementById("cardbox");
+  b.innerHTML='<div class="card"><div class="row"><b>Aynan '+fmt(s)+' so\'m</b><span class="tm" id="tm">05:00</span></div><p class="mu">Karta raqami</p><div class="row"><div class="cn">'+fcard()+'</div><button class="chip" onclick="copyCard()">Nusxa</button></div><p class="mu">Egasi: <b>'+OWNER+'</b></p><button class="btn full" onclick="sendCheck('+s+')">Chekni yuborish</button></div>';
+  clearInterval(tmr);
+  tmr=setInterval(function(){left--;var t=document.getElementById("tm");if(!t){clearInterval(tmr);return}
+    if(left<=0){clearInterval(tmr);t.textContent="Vaqt tugadi";return}
+    t.textContent=("0"+Math.floor(left/60)).slice(-2)+":"+("0"+left%60).slice(-2)},1000);
+}
+function sendCheck(s){
+  var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user,w=u?(u.username?"@"+u.username:"ID "+u.id):"";
+  var url="https://t.me/"+ADMIN+"?text="+encodeURIComponent("To'lov cheki. Summa: "+fmt(s)+" so'm. "+w+". Chekni shu yerga yuboraman.");
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
 }
 function support(){var url="https://t.me/"+ADMIN;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank")}
 var root=document.documentElement;
